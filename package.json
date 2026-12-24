@@ -1,0 +1,14 @@
+{
+  "name": "niqora-lol",
+  "version": "0.1.0",
+  "description": "Tu rival es el fantasma de tu mejor partida. Herramienta local para League of Legends.",
+  "private": true,
+  "type": "module",
+  "main": "desktop/main.js",
+  "engines": { "node": ">=20.12" },
+  "scripts": {
+    "start": "node src/server/cli.js",
+    "desktop": "npx --yes electron@45.8.2 .",
+    "test": "node --test test/*.test.js"
+  }
+}
