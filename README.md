@@ -18,7 +18,7 @@ Casi todas las herramientas de League of Legends te comparan con el resto del mu
 
 ## Instalar en Windows
 
-Descarga `NIQORA-LOL-Instalador` desde la última ejecución correcta de [Instalador de Windows](https://github.com/KeneQuirosM/NiQORA-LOL/actions/workflows/instalador.yml), descomprímelo y ábrelo. No necesitas Node.js.
+Descarga el instalador de la [última versión](https://github.com/KeneQuirosM/NiQORA-LOL/releases/latest) y ábrelo. No necesitas Node.js.
 
 El instalador no lleva firma digital, así que Windows mostrará «Windows protegió su PC». Pulsa «Más información» y «Ejecutar de todas formas» solo si lo descargaste de este repositorio. Al desinstalar se conservan tus partidas y tu clave; para eliminarlas, usa antes «Borrar todo» en Ajustes.
 
