@@ -46,10 +46,13 @@ export async function draftView(root) {
   const why = o => [o.adds.filter(a => a.value > 0).length && `Suma en ${list(o.adds.filter(a => a.value > 0).map(a => a.name.toLowerCase()))}.`, o.threats.length && `Le duele que salga ${list(o.threats.map(nameOf)).replace(/ y (?=[^ ]+$)/, ' o ')}.`,
     o.games ? `Tu historial: ${o.wins} de ${o.games} ganadas.` : 'No lo has jugado en tus partidas guardadas.', o.estimated && 'Rasgos estimados: campeón nuevo para NIQORA.'].filter(Boolean).join(' ');
   const cards = { safe: ['Seguro', 'low', 'en sus peores futuros'], balanced: ['Equilibrado', 'mid', 'en un futuro típico'], extreme: ['Extremo', 'high', 'si todo sale de cara'] };
-  const profiles = p => { const m = new Map(); for (const k of Object.keys(cards)) if (p[k]) m.set(p[k], [...(m.get(p[k]) ?? []), k]); return [...m].map(([id, keys]) => ({ id, keys })); };
+  const profiles = p => { const m = new Map(); for (const k of Object.keys(cards)) if (p[k]) m.set(p[k], [...(m.get(p[k]) ?? []), k]); const out = [...m].map(([id, keys]) => ({ id, keys }));
+    const other = r.options.find(o => !m.has(o.id)); // siempre hay al menos dos caminos: la decisión es del jugador
+    if (out.length === 1 && other) out.push({ id: other.id, keys: ['balanced'], title: 'Otra opción' });
+    return out; };
   const lo = Math.min(-2, ...r.options.map(o => o.low)), hi = Math.max(2, ...r.options.map(o => o.high)), X = v => ((v - lo) / (hi - lo)) * 100;
   out.append(r.widened ? h('p', { style: { marginTop: '22px' } }, 'Juegas menos de tres campeones libres en este rol, así que se comparan todos.') : '',
-    h('div', { class: 'picks' }, profiles(r.picks).map(({ id, keys }) => { const o = by.get(id); return h('section', { class: 'pick' }, h('h3', {}, keys.length === 3 ? 'Gana en los tres perfiles' : list(keys.map((k, i) => (i ? cards[k][0].toLowerCase() : cards[k][0])))),
+    h('div', { class: 'picks' }, profiles(r.picks).map(({ id, keys, title }) => { const o = by.get(id); return h('section', { class: 'pick' }, h('h3', {}, title ?? (keys.length === 3 ? 'El que más encaja en los tres perfiles' : list(keys.map((k, i) => (i ? cards[k][0].toLowerCase() : cards[k][0]))))),
       h('div', { class: 'who' }, icon(o.id, 'xl'), h('div', {}, h('strong', {}, nameOf(o.id)), keys.map(k => h('div', { class: 'soft small' }, `${n1(o[cards[k][1]])} ${cards[k][2]}`)))), h('p', { class: 'small' }, why(o))); })),
     h('div', { class: 'split' }, h('section', {}, h('h2', {}, 'Todas las opciones'), h('p', { class: 'soft small', style: { margin: '8px 0 12px' } }, `Cero es el candidato medio en ese mismo futuro; tu historial con el campeón suma aparte. La barra va del 10 % peor al 10 % mejor; el punto es la mediana. ${r.considered > r.options.length ? `Se muestran ${r.options.length} de ${r.considered}.` : ''}`),
       h('table', { class: 'opts' }, h('thead', {}, h('tr', {}, h('th', {}, 'Campeón'), h('th', { style: { width: '45%' } }, 'Encaje'), h('th', { class: 'n' }, 'Mediana'), h('th', { class: 'n hide' }, 'Partidas'))),
