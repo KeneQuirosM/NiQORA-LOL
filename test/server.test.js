@@ -38,7 +38,7 @@ test('la demostración responde en todas las vistas', async t => {
 test('alta, descarga, reanudación y borrado con una API simulada', async t => {
   const games = new Map(demoMatches(8).map(g => [g.match.metadata.matchId, g])); let calls = 0;
   games.set('ARAM_1', { match: { metadata: { matchId: 'ARAM_1' }, info: { mapId: 12, participants: [] } } });
-  const client = () => ({ account: async () => ({ puuid: DEMO_PUUID, gameName: 'Yo', tagLine: 'EUW' }), matchIds: async () => [...games.keys()], ranks: async () => [], mastery: async () => [{ championId: 103, championPoints: 9 }],
+  const client = () => ({ account: async () => ({ puuid: DEMO_PUUID, gameName: 'Yo', tagLine: 'EUW' }), matchIds: async () => [...games.keys()], ranks: async () => { throw new Error('sin acceso'); }, mastery: async () => [{ championId: 103, championPoints: 9 }],
     match: async id => { calls++; return games.get(id).match; }, timeline: async id => games.get(id).timeline });
   const s = await boot(t, { client }), wait = async () => { while (s.app.sync?.running) await once(s.app, 'state'); };
   assert.equal((await s.post('/api/setup', { riotId: 'SinAlmohadilla', platform: 'euw1', key: 'RGAPI-s' })).status, 400);

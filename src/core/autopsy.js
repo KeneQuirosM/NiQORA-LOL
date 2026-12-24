@@ -35,13 +35,13 @@ export function autopsy(dos, timeline, weights = PRIOR, without = []) {
   const describe = e => {
     if (e.type === 'CHAMPION_KILL') return { text: `${name(e.killerId)} mata a ${name(e.victimId)}`, team: teamOf(e.victimId) === 100 ? 200 : 100,
       me: [e.killerId, e.victimId, ...(e.assistingParticipantIds ?? [])].includes(dos.participantId), w: killGold(e) };
-    if (e.type === 'ELITE_MONSTER_KILL') return { text: `Cae ${MONSTER[e.monsterType] ?? e.monsterType}`, team: e.killerTeamId, me: e.killerId === dos.participantId,
+    if (e.type === 'ELITE_MONSTER_KILL') return { text: `${e.monsterType === 'HORDE' ? 'Caen' : 'Cae'} ${MONSTER[e.monsterType] ?? e.monsterType}`, team: e.killerTeamId, me: e.killerId === dos.participantId,
       w: { BARON_NASHOR: 1500, DRAGON: 700 }[e.monsterType] ?? 400 };
     if (e.type === 'BUILDING_KILL') return { text: e.buildingType === 'INHIBITOR_BUILDING' ? 'Cae un inhibidor' : 'Cae una torre',
       team: e.teamId === 100 ? 200 : 100, me: e.killerId === dos.participantId, w: TOWER_GOLD };
   };
 
-  const swings = series.slice(1).map((s, i) => ({ from: series[i].t, to: s.t, before: series[i].p, after: s.p, delta: s.p - series[i].p }))
+  const swings = series.slice(1).map((s, i) => ({ from: series[i].t, to: s.t, before: series[i].p, after: s.p, delta: s.p - series[i].p })).filter(s => s.from >= 120_000)
     .sort((a, b) => Math.abs(b.delta) - Math.abs(a.delta)).slice(0, 3).filter(s => Math.abs(s.delta) >= 0.03)
     .map(s => ({ ...s, events: events.filter(e => e.timestamp > s.from && e.timestamp <= s.to)
       .map(e => ({ t: e.timestamp, ...describe(e) })).filter(e => e.text)

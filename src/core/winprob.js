@@ -36,7 +36,8 @@ export function gameStates(timeline) {
 
 export function featurize(s) {
   const damp = Math.min(1, 0.5 + s.t / 60_000 / 30); // una ventaja temprana dice menos que una tardía
-  const rel = (a, b) => (a + b > 0 ? (a - b) / ((a + b) / 2) : 0);
+  // Suelo: en los primeros minutos casi no hay oro ni experiencia y una diferencia mínima parecería enorme.
+  const rel = (a, b) => (a - b) / Math.max(8000, (a + b) / 2);
   return [rel(s.goldB, s.goldR) * damp, rel(s.xpB, s.xpR) * damp, s.towers, s.inhibs, s.dragons, s.soul, s.baron, s.elder];
 }
 

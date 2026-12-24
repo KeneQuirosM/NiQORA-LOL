@@ -5,7 +5,8 @@ export const SPLITS = [5, 10, 15, 20, 25, 30].map(m => m * 60_000);
 const SUM = ['cs', 'gold', 'deaths', 'kills', 'assists'];
 const HORIZON = 45;
 
-const goldAt15 = d => frameAt(d.track, 900_000).gold;
+/** Ritmo a los 15: oro ganado menos lo que regalaste al morir. Solo con oro, una partida de muchas muertes podría ser "la mejor". */
+export const paceAt15 = d => { const f = frameAt(d.track, 900_000); return f.gold - 300 * f.deaths; };
 const at = (d, m) => { const f = d.track[m]; return f && f.t <= d.duration ? f : null; };
 const median = a => { const s = [...a].sort((x, y) => x - y), h = s.length >> 1; return s.length % 2 ? s[h] : (s[h - 1] + s[h]) / 2; };
 
@@ -22,7 +23,7 @@ export function poolFor(all, { champion, role, exclude }) {
 export function buildGhost(games, mode = 'best', team = 100) {
   const facing = d => f => (d.team === team ? f : { ...f, ...mirror(f) }); // el fantasma corre siempre desde tu lado
   if (!games.length) return null;
-  const best = games.reduce((a, b) => (goldAt15(b) > goldAt15(a) ? b : a));
+  const best = games.reduce((a, b) => (paceAt15(b) > paceAt15(a) ? b : a));
   if (mode === 'best') return { mode, source: best.id, champion: best.champion, start: best.start, n: games.length, track: best.track.map(facing(best)) };
 
   if (mode === 'usual') {

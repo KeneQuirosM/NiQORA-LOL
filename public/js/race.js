@@ -3,7 +3,7 @@ import { sample } from './ghost.js';
 
 const MODES = [['best', 'Tu mejor partida'], ['usual', 'Tu partida normal'], ['ideal', 'Tu partida ideal']];
 const BASIS = { champion: g => `tus ${g.n} partidas con el mismo campeón`, role: g => `tus ${g.n} partidas en el mismo rol, porque aún tienes pocas con este campeón`, all: g => `tus ${g.n} partidas, porque aún tienes pocas con este campeón y rol` };
-const explain = g => ({ best: `La partida con más oro al minuto 15 entre ${BASIS[g.basis](g)}: ${nameOf(g.champion)}, ${day(g.start)}.`,
+const explain = g => ({ best: `La partida con mejor ritmo al minuto 15 (oro ganado menos 300 por muerte) entre ${BASIS[g.basis](g)}: ${nameOf(g.champion)}, ${day(g.start)}.`,
   usual: `La mediana de ${BASIS[g.basis](g)}. No tiene ruta en el mapa porque no es una sola partida.`,
   ideal: `Tu mejor tramo de cada 5 minutos, encadenado, entre ${BASIS[g.basis](g)}. Nunca lo has jugado entero.` })[g.mode];
 

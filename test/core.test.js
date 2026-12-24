@@ -5,7 +5,7 @@ import { demoMatches, DEMO_PUUID } from '../src/demo/generator.js';
 import { dossier, withSessions, mirror, isPlayable, zoneOf } from '../src/core/match.js';
 import { gameStates, featurize, predict, train, PRIOR } from '../src/core/winprob.js';
 import { autopsy } from '../src/core/autopsy.js';
-import { buildGhost, sample, race, liveGap, poolFor } from '../src/core/ghost.js';
+import { buildGhost, paceAt15, sample, race, liveGap, poolFor } from '../src/core/ghost.js';
 import { patterns, probGreater } from '../src/core/patterns.js';
 import { progress } from '../src/core/pacts.js';
 import { evaluate, simulate, assignRoles } from '../src/core/draft.js';
@@ -27,6 +27,10 @@ test('el modelo es simétrico y 50 % en empate', () => {
   const a = gameStates(tl([frame(900_000, 6000, 5000)]))[0], b = gameStates(tl([frame(900_000, 5000, 6000)]))[0];
   assert.ok(Math.abs(predict(a) + predict(b) - 1) < 1e-12); assert.ok(predict(a) > 0.5);
   assert.equal(predict(gameStates(tl([frame(900_000, 5000, 5000)]))[0]), 0.5);
+});
+test('el primer minuto no dispara la estimación aunque un equipo tenga toda la experiencia', () => {
+  const f = frame(60_000, 500, 500); for (const p of Object.values(f.participantFrames)) p.xp = p.participantId <= 5 ? 60 : 0;
+  assert.ok(Math.abs(predict(gameStates(tl([f]))[0]) - 0.5) < 0.05);
 });
 test('las torres cuentan para quien las tira y el Barón caduca', () => {
   const f = [frame(1_500_000, 5000, 5000), frame(1_560_000, 5000, 5000), frame(1_800_000, 5000, 5000)];
@@ -52,7 +56,7 @@ test('los fantasmas excluyen la partida actual y el ideal supera en oro al norma
   const d = list.at(-1), { games } = poolFor(list, { champion: d.champion, role: d.role, exclude: d.id });
   assert.ok(!games.includes(d));
   const [best, usual, ideal] = ['best', 'usual', 'ideal'].map(m => buildGhost(games, m, d.team));
-  assert.ok(sample(best.track, 900_000).gold >= sample(usual.track, 900_000).gold);
+  assert.ok(games.every(g => paceAt15(g) <= paceAt15(best)));
   assert.ok(sample(ideal.track, 900_000).gold >= sample(usual.track, 900_000).gold);
   ideal.track.forEach((f, i) => assert.equal(f.t, i * 60_000));
   assert.ok(race(d.track, best, d.duration).splits.length >= 3);

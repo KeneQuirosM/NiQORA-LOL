@@ -24,7 +24,7 @@ export async function api(path, body) {
 }
 
 export const clock = ms => `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`;
-export const pct = x => `${Math.round(x * 100)} %`;
+export const pct = x => `${Math.round(x * 100)}\u00a0%`;
 export const signed = n => (n > 0 ? `+${n.toLocaleString('es')}` : n < 0 ? `−${Math.abs(n).toLocaleString('es')}` : '0');
 export const day = t => new Date(t).toLocaleDateString('es', { day: 'numeric', month: 'short' });
 

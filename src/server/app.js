@@ -114,10 +114,11 @@ export class App extends EventEmitter {
     const have = new Set([...await this.store.ids(), ...(this.settings.skip ?? [])]);
     const ids = (await c.matchIds(puuid)).filter(id => !have.has(id));
     this.sync.total = ids.length; this.emit('state');
-    const [ranks, mastery] = await Promise.all([c.ranks(puuid), c.mastery(puuid)]);
+    // Rango y maestrías son un extra: si fallan, se conserva lo anterior y las partidas se descargan igual.
+    const [ranks, mastery] = await Promise.all([c.ranks(puuid), c.mastery(puuid)].map(p => p.catch(() => null)));
     const skip = [...(this.settings.skip ?? [])];
-    this.settings.ranks = ranks.map(({ queueType, tier, rank, leaguePoints, wins, losses }) => ({ queueType, tier, rank, leaguePoints, wins, losses }));
-    this.settings.mastery = mastery.map(({ championId, championPoints }) => [championId, championPoints]);
+    if (ranks) this.settings.ranks = ranks.map(({ queueType, tier, rank, leaguePoints, wins, losses }) => ({ queueType, tier, rank, leaguePoints, wins, losses }));
+    if (mastery) this.settings.mastery = mastery.map(({ championId, championPoints }) => [championId, championPoints]);
     for (const id of ids) {
       const match = await c.match(id);
       // ARAM, Arena y remakes no se analizan: se apunta el id para no volver a pedirlo.
