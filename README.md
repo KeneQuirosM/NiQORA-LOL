@@ -16,9 +16,15 @@ Casi todas las herramientas de League of Legends te comparan con el resto del mu
 | **Draft** | Simula 220 finales posibles de la selección y enseña el pick seguro, el equilibrado y el extremo. Se rellena solo desde el cliente. |
 | **Patrones y pactos** | Qué se repite cuando pierdes y con cuánta seguridad estadística. Firmas un pacto de cinco partidas y NIQORA lo verifica con los datos. En modo extremo son tres a la vez y un fallo borra la racha. |
 
-## Empezar
+## Instalar en Windows
 
-Necesitas [Node.js](https://nodejs.org) 20.12 o posterior. No hay dependencias que instalar.
+Descarga `NIQORA-LOL-Instalador` desde la última ejecución correcta de [Instalador de Windows](https://github.com/KeneQuirosM/NiQORA-LOL/actions/workflows/instalador.yml), descomprímelo y ábrelo. No necesitas Node.js.
+
+El instalador no lleva firma digital, así que Windows mostrará «Windows protegió su PC». Pulsa «Más información» y «Ejecutar de todas formas» solo si lo descargaste de este repositorio. Al desinstalar se conservan tus partidas y tu clave; para eliminarlas, usa antes «Borrar todo» en Ajustes.
+
+## Empezar desde el código
+
+Necesitas [Node.js](https://nodejs.org) 20.12 o posterior. Para la versión en el navegador no hay dependencias que instalar.
 
 ```bash
 npm start
@@ -62,6 +68,16 @@ desktop      App de escritorio
 
 ```bash
 npm test
+```
+
+Para generar el instalador, en Windows:
+
+```bash
+npm ci
+```
+
+```bash
+npm run dist
 ```
 
 Tipografía Sofia Sans, licencia OFL (`public/fonts/OFL.txt`).

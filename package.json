@@ -5,10 +5,49 @@
   "private": true,
   "type": "module",
   "main": "desktop/main.js",
-  "engines": { "node": ">=20.12" },
+  "engines": {
+    "node": ">=20.12"
+  },
   "scripts": {
     "start": "node src/server/cli.js",
     "desktop": "npx --yes electron@45.8.2 .",
-    "test": "node --test test/*.test.js"
+    "test": "node --test test/*.test.js",
+    "dist": "electron-builder --win --x64 --publish never"
+  },
+  "author": "KeneQuirosM",
+  "devDependencies": {
+    "electron": "45.8.2",
+    "electron-builder": "26.18.0"
+  },
+  "build": {
+    "appId": "lol.niqora.app",
+    "productName": "NIQORA LOL",
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "desktop/**",
+      "src/**",
+      "public/**",
+      "package.json"
+    ],
+    "win": {
+      "target": [
+        "nsis"
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "language": "3082",
+      "artifactName": "NIQORA-LOL-Instalador-${version}.${ext}",
+      "shortcutName": "NIQORA LOL",
+      "deleteAppDataOnUninstall": false
+    }
   }
 }

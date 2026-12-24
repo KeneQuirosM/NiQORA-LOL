@@ -1,0 +1,50 @@
+name: Instalador de Windows
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+    branches: ['**']
+    paths: ['.github/workflows/instalador.yml', 'package.json', 'package-lock.json', 'desktop/**', 'build/**']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - run: npm test
+      - run: npm run dist
+      - name: Instalar y arrancar de verdad
+        shell: pwsh
+        run: |
+          $setup = Get-Item dist/NIQORA-LOL-Instalador-*.exe
+          $dir = "$env:RUNNER_TEMP\niqora"
+          $p = Start-Process $setup -ArgumentList '/S', "/D=$dir" -PassThru -Wait
+          if ($p.ExitCode -ne 0) { throw "El instalador terminó con $($p.ExitCode)" }
+          $exe = "$dir\NIQORA LOL.exe"
+          if (!(Test-Path $exe)) { throw 'No se instaló el programa' }
+          Start-Process $exe
+          $state = $null
+          foreach ($i in 1..40) {
+            Start-Sleep 1
+            $ids = (Get-Process 'NIQORA LOL' -ErrorAction SilentlyContinue).Id
+            $ports = Get-NetTCPConnection -State Listen -LocalAddress 127.0.0.1 -ErrorAction SilentlyContinue | Where-Object { $ids -contains $_.OwningProcess }
+            foreach ($c in $ports) { try { $state = Invoke-RestMethod "http://127.0.0.1:$($c.LocalPort)/api/state" -TimeoutSec 5; $page = Invoke-WebRequest "http://127.0.0.1:$($c.LocalPort)/" -TimeoutSec 5 } catch {} }
+            if ($state) { break }
+          }
+          if (!$state) { throw 'El programa instalado no responde' }
+          if ($page.Content -notmatch 'NIQORA LOL') { throw 'La interfaz no carga' }
+          if (!$state.version) { throw 'No se pudo leer Data Dragon' }
+          "Instalado y en marcha. Parche $($state.version)"
+          Get-Process 'NIQORA LOL' | Stop-Process -Force
+          Start-Sleep 2
+          Start-Process "$dir\Uninstall NIQORA LOL.exe" -ArgumentList '/S' -Wait
+          foreach ($i in 1..20) { if (!(Test-Path $exe)) { break }; Start-Sleep 1 }
+          if (Test-Path $exe) { throw 'La desinstalación dejó el programa' }
+          Get-FileHash $setup -Algorithm SHA256 | Format-List
+      - uses: actions/upload-artifact@v5
+        with: { name: NIQORA-LOL-Instalador, path: dist/NIQORA-LOL-Instalador-*.exe, if-no-files-found: error }
