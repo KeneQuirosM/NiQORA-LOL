@@ -4,7 +4,7 @@ import { join } from 'node:path';
 import { localGet } from './request.js';
 
 const PATHS = { phase: '/lol-gameflow/v1/gameflow-phase', select: '/lol-champ-select/v1/session' };
-const DIRS = ['C:\\Riot Games\\League of Legends', 'D:\\Riot Games\\League of Legends', '/Applications/League of Legends.app/Contents/LoL'];
+const DIRS = ['C:\\Riot Games\\League of Legends', 'D:\\Riot Games\\League of Legends', 'E:\\Riot Games\\League of Legends', 'F:\\Riot Games\\League of Legends', '/Applications/League of Legends.app/Contents/LoL'];
 
 export function parseLockfile(text) {
   const [, , port, password, protocol] = text.trim().split(':');

@@ -8,6 +8,7 @@ import { once } from 'node:events';
 import { Store } from '../src/server/store.js';
 import { App } from '../src/server/app.js';
 import { createServer } from '../src/server/http.js';
+import { RiotError } from '../src/riot/client.js';
 import { demoMatches, DEMO_PUUID } from '../src/demo/generator.js';
 
 async function boot(t, extra = {}) {
@@ -34,6 +35,12 @@ test('la demostración responde en todas las vistas', async t => {
   assert.equal((await s.post('/api/draft', { role: 'MIDDLE' })).status, 200); assert.equal((await s.post('/api/draft', { role: 'X' })).status, 400);
   assert.equal((await s.post('/api/pacts', { ids: ['chain'], extreme: true })).status, 400);
   await s.app.tick(); assert.ok(s.app.live.gap);
+});
+test('el Riot ID copiado del cliente trae marcas invisibles y se limpian', async t => {
+  const seen = [], s = await boot(t, { client: o => ({ account: async (n, g) => { seen.push([n, g, o.key]); throw new RiotError(404, 'no'); } }) });
+  const r = await s.post('/api/setup', { riotId: '\u2066KeneQM\u2069 #\u20667117\u2069\u200b', platform: 'la1', key: '\ufeffRGAPI-x\u200b ' });
+  assert.deepEqual(seen, [['KeneQM', '7117', 'RGAPI-x']]); assert.match((await r.json()).error, /KeneQM#7117/);
+  await s.post('/api/setup', { riotId: 'Ñandú 王#LAN', platform: 'la1', key: 'k' }); assert.deepEqual(seen[1].slice(0, 2), ['Ñandú 王', 'LAN']);
 });
 test('alta, descarga, reanudación y borrado con una API simulada', async t => {
   const games = new Map(demoMatches(8).map(g => [g.match.metadata.matchId, g])); let calls = 0;

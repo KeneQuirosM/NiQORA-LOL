@@ -16,6 +16,8 @@ import { readLive } from '../local/live.js';
 import { readChampSelect } from '../local/lcu.js';
 
 export class UserError extends Error { constructor(message, status = 400) { super(message); this.status = status; } }
+/** El cliente de Riot copia el Riot ID con marcas invisibles de dirección de texto: con ellas, la API no encuentra al jugador. */
+const clean = v => String(v ?? '').replace(/[\p{Cc}\p{Cf}]/gu, '').trim();
 const GHOSTS = ['best', 'usual', 'ideal'];
 
 export class App extends EventEmitter {
@@ -82,16 +84,17 @@ export class App extends EventEmitter {
 
   async setup({ riotId, platform, key, lcuDir }) {
     if (!PLATFORMS[platform]) throw new UserError('Elige un servidor de la lista.');
-    const cut = String(riotId ?? '').lastIndexOf('#');
-    const name = String(riotId ?? '').slice(0, cut).trim(), tag = String(riotId ?? '').slice(cut + 1).trim();
+    const id = clean(riotId), cut = id.lastIndexOf('#'), name = id.slice(0, cut).trim(), tag = id.slice(cut + 1).trim();
     if (cut < 1 || !name || !tag) throw new UserError('Escribe el Riot ID completo, con la almohadilla: Nombre#EUW.');
-    const useKey = String(key ?? '').trim() || this.key;
+    const useKey = clean(key) || this.key;
     if (!useKey) throw new UserError('Falta la clave de Riot. Consíguela en developer.riotgames.com.');
     if (this.sync?.running) throw new UserError('Espera a que termine la descarga en curso.', 409);
-    const account = await this.makeClient({ key: useKey, platform }).account(name, tag);
+    const account = await this.makeClient({ key: useKey, platform }).account(name, tag).catch(e => {
+      throw e.status === 404 ? new UserError(`La clave funciona, pero Riot no encuentra a ${name}#${tag}. Escríbelo a mano tal como aparece en el cliente.`) : e;
+    });
     const same = this.settings.player?.puuid === account.puuid;
     if (!same) { await this.store.wipe(); this.model = { weights: PRIOR, adopted: false, n: 0 }; this.pact = null; }
-    this.settings = { ...(same && this.settings), demo: false, platform, key: String(key ?? '').trim() || this.settings.key, lcuDir: String(lcuDir ?? '').trim(),
+    this.settings = { ...(same && this.settings), demo: false, platform, key: clean(key) || this.settings.key, lcuDir: clean(lcuDir),
       player: { puuid: account.puuid, gameName: account.gameName ?? name, tagLine: account.tagLine ?? tag } };
     await this.store.write('settings', this.settings);
     await this.loadGames();
