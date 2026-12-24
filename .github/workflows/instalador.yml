@@ -63,4 +63,10 @@ jobs:
           test "$GITHUB_REF_NAME" = "v$(node -p 'require("./package.json").version')"
           cp "docs/versiones/$GITHUB_REF_NAME.md" notas.md
           printf '\nSHA-256: `%s`\n' "$(sha256sum salida/*.exe | cut -d' ' -f1)" >> notas.md
-          gh release create "$GITHUB_REF_NAME" salida/*.exe --verify-tag --title "NIQORA LOL ${GITHUB_REF_NAME#v}" --notes-file notas.md
+          # La versión puede haberse creado ya desde la web: entonces solo se completa.
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" salida/*.exe --clobber
+            gh release edit "$GITHUB_REF_NAME" --title "NIQORA LOL ${GITHUB_REF_NAME#v}" --notes-file notas.md
+          else
+            gh release create "$GITHUB_REF_NAME" salida/*.exe --verify-tag --title "NIQORA LOL ${GITHUB_REF_NAME#v}" --notes-file notas.md
+          fi
